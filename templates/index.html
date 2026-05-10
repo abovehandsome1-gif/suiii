@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Boa Me — Academic Assistance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0d0d0d;
+      --cream: #f5f0e8;
+      --paper: #faf7f2;
+      --gold: #c8973a;
+      --gold-light: #e8b85a;
+      --rust: #b84c2c;
+      --sage: #4a6741;
+      --muted: #6b6357;
+      --border: #d8cfc0;
+      --card-bg: #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(245,240,232,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 5vw;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; font-weight: 700;
+      color: var(--ink); text-decoration: none;
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted); font-size: 0.9rem;
+      font-weight: 500; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      background: var(--ink); color: var(--cream) !important;
+      padding: 0.5rem 1.2rem; border-radius: 4px; transition: background 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--gold) !important; color: var(--ink) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 100px 5vw 60px;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: -10%; right: -5%;
+      width: 55vw; height: 110vh;
+      background: radial-gradient(ellipse at 70% 30%, rgba(200,151,58,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-text-mark {
+      position: absolute; top: 18%; right: 7%;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(120px, 18vw, 260px);
+      font-weight: 900; font-style: italic;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(200,151,58,0.18);
+      line-height: 1; pointer-events: none; user-select: none;
+    }
+    .hero-content { max-width: 640px; position: relative; z-index: 2; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 32px; height: 2px; background: var(--gold);
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+      font-weight: 900; line-height: 1.08;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title em { font-style: italic; color: var(--gold); }
+    .hero-sub {
+      color: var(--muted); font-size: 1.05rem; line-height: 1.7;
+      margin-bottom: 2.5rem; max-width: 480px;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--ink); color: var(--cream);
+      padding: 0.9rem 2rem; border-radius: 4px;
+      font-size: 0.95rem; font-weight: 600; text-decoration: none;
+      transition: all 0.25s; border: 2px solid var(--ink);
+    }
+    .btn-primary:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; color: var(--ink);
+      padding: 0.9rem 2rem; border-radius: 4px;
+      font-size: 0.95rem; font-weight: 600; text-decoration: none;
+      transition: all 0.25s; border: 2px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--ink); }
+    .hero-stats {
+      margin-top: 4rem; display: flex; gap: 3rem; flex-wrap: wrap;
+    }
+    .stat-item {}
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 700; color: var(--ink);
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 100px 5vw; }
+    .section-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 1rem;
+    }
+    .section-eyebrow::before { content: ''; width: 24px; height: 2px; background: var(--gold); }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 800; line-height: 1.15; margin-bottom: 1rem;
+    }
+    .section-sub { color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 540px; }
+
+    /* ── HOW IT WORKS ── */
+    .how-section { background: var(--cream); }
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2px; margin-top: 3.5rem;
+    }
+    .step-card {
+      background: var(--paper); padding: 2.5rem 2rem;
+      position: relative; transition: transform 0.25s;
+    }
+    .step-card:hover { transform: translateY(-4px); }
+    .step-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem; font-weight: 900;
+      color: transparent; -webkit-text-stroke: 1.5px var(--border);
+      line-height: 1; margin-bottom: 1rem;
+    }
+    .step-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.6rem; }
+    .step-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+
+    /* ── SEARCH BAR ── */
+    .search-wrap {
+      position: relative; width: 100%; max-width: 560px; margin-bottom: 2.5rem;
+    }
+    .search-input {
+      width: 100%;
+      padding: 1rem 3.2rem 1rem 1.4rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.97rem;
+      border: 2px solid var(--border);
+      background: white;
+      outline: none;
+      transition: border-color 0.22s, box-shadow 0.22s;
+      color: var(--ink);
+    }
+    .search-input::placeholder { color: #b0a898; }
+    .search-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(200,151,58,0.1);
+    }
+    .search-icon {
+      position: absolute; right: 1.1rem; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
+    .search-clear {
+      position: absolute; right: 1.1rem; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); font-size: 1.1rem; line-height: 1;
+      display: none; padding: 0;
+      transition: color 0.18s;
+    }
+    .search-clear:hover { color: var(--ink); }
+    .search-clear.visible { display: block; }
+    .search-clear.visible ~ .search-icon { display: none; }
+    .search-meta {
+      font-size: 0.8rem; color: var(--muted);
+      margin-bottom: 1.5rem; min-height: 1.2em;
+      transition: opacity 0.2s;
+    }
+    .search-meta strong { color: var(--ink); }
+    /* Highlight matched text inside cards */
+    .search-highlight {
+      background: rgba(200,151,58,0.25);
+      color: var(--ink);
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+    /* No results state */
+    .no-results {
+      display: none; grid-column: 1 / -1;
+      text-align: center; padding: 4rem 2rem;
+    }
+    .no-results-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .no-results-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .no-results-sub { font-size: 0.88rem; color: var(--muted); }
+    /* Card hide/show animation */
+    .service-card { transition: all 0.25s ease; }
+    .service-card.hidden {
+      display: none;
+    }
+
+    /* ── SERVICES ── */
+    #services .header-row {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 1.5rem; margin-bottom: 0;
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5px;
+    }
+    .service-card {
+      background: var(--cream); padding: 2rem;
+      border-left: 3px solid transparent;
+      transition: all 0.3s; cursor: default;
+      position: relative; overflow: hidden;
+    }
+    .service-card::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+      height: 3px; background: var(--gold); transform: scaleX(0);
+      transform-origin: left; transition: transform 0.3s;
+    }
+    .service-card:hover { background: white; }
+    .service-card:hover::after { transform: scaleX(1); }
+    .service-icon {
+      width: 44px; height: 44px; background: var(--ink);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.2rem; font-size: 1.1rem;
+    }
+    .service-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    .service-desc { font-size: 0.87rem; color: var(--muted); line-height: 1.65; margin-bottom: 1rem; }
+    .service-price {
+      font-size: 0.82rem; font-weight: 700; color: var(--gold);
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .service-badge {
+      position: absolute; top: 1rem; right: 1rem;
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; padding: 3px 8px;
+      background: var(--rust); color: white; border-radius: 2px;
+    }
+    /* Empty state card */
+    .service-card.empty {
+      border: 2px dashed var(--border); background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 180px; color: var(--muted); font-size: 0.85rem;
+      font-style: italic; cursor: default;
+    }
+    .service-card.empty:hover { background: transparent; }
+    .service-card.empty::after { display: none; }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-section { background: var(--ink); color: var(--cream); }
+    .testimonials-section .section-title { color: var(--cream); }
+    .testimonials-section .section-sub { color: rgba(245,240,232,0.55); }
+    .testimonials-section .section-eyebrow { color: var(--gold-light); }
+    .testimonials-section .section-eyebrow::before { background: var(--gold-light); }
+    .testimonials-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .testimonial-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 2rem; border-radius: 4px;
+    }
+    .testimonial-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem; font-style: italic;
+      line-height: 1.75; margin-bottom: 1.5rem;
+      color: rgba(245,240,232,0.85);
+    }
+    .testimonial-author { font-size: 0.82rem; color: var(--gold-light); font-weight: 600; }
+    .testimonial-course { font-size: 0.78rem; color: rgba(245,240,232,0.4); margin-top: 2px; }
+    .stars { color: var(--gold-light); margin-bottom: 1rem; font-size: 0.85rem; letter-spacing: 2px; }
+
+    /* ── CTA SECTION ── */
+    .cta-section {
+      background: var(--cream); text-align: center; padding: 120px 5vw;
+    }
+    .cta-section .section-title { margin-bottom: 1.2rem; }
+    .cta-section .section-sub { margin: 0 auto 2.5rem; }
+    .whatsapp-btn {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: #25D366; color: white;
+      padding: 1.1rem 2.5rem; border-radius: 4px;
+      font-size: 1.05rem; font-weight: 700; text-decoration: none;
+      transition: all 0.25s; box-shadow: 0 4px 20px rgba(37,211,102,0.3);
+    }
+    .whatsapp-btn:hover {
+      background: #1ebe59; transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(37,211,102,0.4);
+    }
+    .whatsapp-icon { width: 26px; height: 26px; }
+    .cta-note { margin-top: 1.2rem; font-size: 0.83rem; color: var(--muted); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink); color: rgba(245,240,232,0.45);
+      padding: 2.5rem 5vw; display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+    }
+    footer a { color: rgba(245,240,232,0.45); text-decoration: none; transition: color 0.2s; }
+    footer a:hover { color: var(--gold-light); }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 700; color: var(--cream);
+    }
+    .footer-logo span { color: var(--gold-light); }
+    footer p { font-size: 0.82rem; }
+
+    /* ── ENTRANCE ANIMATIONS ── */
+    .fade-up {
+      opacity: 0; transform: translateY(28px);
+      animation: fadeUp 0.7s ease forwards;
+    }
+    .fade-up:nth-child(2) { animation-delay: 0.12s; }
+    .fade-up:nth-child(3) { animation-delay: 0.24s; }
+    .fade-up:nth-child(4) { animation-delay: 0.36s; }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 700px) {
+      .nav-links { display: none; }
+      .hero-text-mark { display: none; }
+      .hero-stats { gap: 2rem; }
+      #services .header-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Boa <span>Me</span></a>
+    <ul class="nav-links">
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+      <li><a href="#order" class="nav-cta">Order Now</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text-mark">A+</div>
+    <div class="hero-content">
+      <div class="hero-eyebrow fade-up">Academic Excellence, Delivered</div>
+      <h1 class="hero-title fade-up">
+        Expert Help for<br/><em>Every Assignment</em>
+      </h1>
+      <p class="hero-sub fade-up">
+        Struggling with deadlines? We handle essays, research papers, coursework, and more — professionally, confidentially, and on time.
+      </p>
+      <div class="hero-actions fade-up">
+        <a href="#order" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.25h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.86a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/></svg>
+          Place an Order
+        </a>
+        <a href="#services" class="btn-secondary">Browse Services →</a>
+      </div>
+      <div class="hero-stats fade-up">
+        <div class="stat-item">
+          <div class="stat-number">500+</div>
+          <div class="stat-label">Orders Completed</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">98%</div>
+          <div class="stat-label">Satisfaction Rate</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">24h</div>
+          <div class="stat-label">Avg. Turnaround</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section" id="how">
+    <div class="section-eyebrow">Simple Process</div>
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">Three easy steps between you and a completed assignment.</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">01</div>
+        <div class="step-title">Browse & Choose</div>
+        <p class="step-desc">Scroll through our available services and find the course or assignment type that matches your needs.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">02</div>
+        <div class="step-title">Send Us a Message</div>
+        <p class="step-desc">WhatsApp us with your assignment details — subject, deadline, requirements, and any attached files.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">03</div>
+        <div class="step-title">Pay & Receive</div>
+        <p class="step-desc">We agree on a price, you pay, and we deliver your completed work before the deadline. Simple.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">04</div>
+        <div class="step-title">Revisions Included</div>
+        <p class="step-desc">Not satisfied? We offer free revisions until you're happy with the final submission.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="header-row">
+      <div>
+        <div class="section-eyebrow">What We Cover</div>
+        <h2 class="section-title">Our Services</h2>
+        <p class="section-sub">From quick essays to full research projects — we've got every subject covered.</p>
+      </div>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="search-wrap" style="margin-top:2.5rem;">
+      <input
+        class="search-input"
+        id="serviceSearch"
+        type="text"
+        placeholder="Search services — e.g. essay, statistics, law..."
+        autocomplete="off"
+        oninput="handleSearch(this.value)"
+      />
+      <button class="search-clear" id="searchClear" onclick="clearSearch()" aria-label="Clear search">&#x2715;</button>
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2.2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    </div>
+    <div class="search-meta" id="searchMeta"></div>
+
+    <div class="services-grid" id="servicesGrid">
+      <!-- Populated by JS from localStorage -->
+      <div class="no-results" id="noResults">
+        <div class="no-results-icon">&#x1F50D;</div>
+        <div class="no-results-title">No services found</div>
+        <p class="no-results-sub">Try a different keyword &mdash; or <a href="#order" style="color:var(--gold)">message us directly</a> and we'll help.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section" id="testimonials">
+    <div class="section-eyebrow">Student Reviews</div>
+    <h2 class="section-title">What Our Clients Say</h2>
+    <p class="section-sub">Real feedback from students we've helped across different universities.</p>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-quote">"Submitted a 3000-word essay with less than 48 hours notice and they nailed it. Proper referencing, everything. Got an A-."</p>
+        <div class="testimonial-author">Kofi A.</div>
+        <div class="testimonial-course">Business Management, UG</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-quote">"The research paper was incredibly well-written. Saved me during finals week when I had three other assignments due."</p>
+        <div class="testimonial-author">Abena M.</div>
+        <div class="testimonial-course">Psychology, KNUST</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-quote">"Fast, professional, confidential. Exactly what I needed. I've recommended Boa Me to my entire study group."</p>
+        <div class="testimonial-author">Emmanuel T.</div>
+        <div class="testimonial-course">Accounting, Legon</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA / ORDER -->
+  <section class="cta-section" id="order">
+    <div class="section-eyebrow">Ready to Order?</div>
+    <h2 class="section-title">Let's Get Your Assignment Done</h2>
+    <p class="section-sub">
+      Click below to open WhatsApp and send us your assignment details. Tell us: subject, deadline, word count, and any special instructions.
+    </p>
+    <a href="https://wa.me/233205039228?text=Hello%20Boa%20Me!%20I%20want%20to%20place%20an%20order.%20Here%20are%20my%20assignment%20details%3A" 
+       target="_blank" class="whatsapp-btn" id="waBtn">
+      <svg class="whatsapp-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 2.667C8.636 2.667 2.667 8.636 2.667 16c0 2.36.636 4.665 1.845 6.684L2.667 29.333l6.856-1.797A13.267 13.267 0 0016 29.333c7.364 0 13.333-5.97 13.333-13.333S23.364 2.667 16 2.667z" fill="white"/>
+        <path d="M22.174 19.674c-.303-.152-1.792-.883-2.069-.983-.277-.1-.479-.152-.68.152-.2.303-.78.983-.955 1.185-.176.2-.352.225-.655.075-.303-.152-1.279-.471-2.436-1.503-.9-.803-1.507-1.794-1.684-2.097-.176-.303-.019-.467.133-.618.136-.135.303-.352.455-.528.15-.175.2-.303.303-.504.1-.2.05-.377-.025-.528-.075-.152-.68-1.638-.932-2.243-.245-.59-.495-.51-.68-.52-.176-.009-.378-.011-.578-.011-.2 0-.528.075-.804.377-.277.303-1.057 1.033-1.057 2.52s1.082 2.924 1.232 3.127c.152.2 2.13 3.251 5.161 4.558.721.312 1.284.498 1.723.637.724.23 1.383.198 1.904.12.581-.086 1.792-.733 2.044-1.44.252-.706.252-1.311.177-1.44-.075-.125-.277-.2-.579-.352z" fill="#25D366"/>
+      </svg>
+      <span id="waBtnText">Chat on WhatsApp — +233 205 039 228</span>
+    </a>
+    <p class="cta-note">We typically respond within minutes · Available every day</p>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Boa <span>Me</span></div>
+    <p>© 2025 Boa Me · All rights reserved</p>
+    <p><a href="./admin.html">Admin Panel</a></p>
+  </footer>
+
+  <script>
+    // ── Default services ──
+    const defaultServices = [
+      { id: 1, name: "Essay Writing", icon: "✍️", desc: "Academic essays across all disciplines. Properly structured, cited, and original.", price: "From GH₵ 80", badge: "Popular" },
+      { id: 2, name: "Research Papers", icon: "🔬", desc: "In-depth research papers with full bibliography and methodology sections.", price: "From GH₵ 150", badge: "" },
+      { id: 3, name: "Case Studies", icon: "📊", desc: "Business, law, or medical case studies with thorough analysis and recommendations.", price: "From GH₵ 120", badge: "" },
+      { id: 4, name: "Dissertations", icon: "🎓", desc: "Full or partial dissertation writing including literature review and data analysis.", price: "From GH₵ 500", badge: "Premium" },
+      { id: 5, name: "Math & Statistics", icon: "📐", desc: "Problem sets, statistical analysis, SPSS, and quantitative assignments.", price: "From GH₵ 60", badge: "" },
+      { id: 6, name: "Online Exams", icon: "💻", desc: "We sit your online quizzes and exams on your behalf. Discreet and reliable.", price: "From GH₵ 100", badge: "Hot" },
+    ];
+
+    let allServices = [];
+
+    // ── Highlight matched words inside text ──
+    function highlight(text, query) {
+      if (!query.trim()) return text;
+      // Escape special regex chars
+      const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // Split query into individual words, sort longest first to avoid partial overwrites
+      const words = escaped.split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length);
+      const pattern = new RegExp(`(${words.join('|')})`, 'gi');
+      return text.replace(pattern, '<mark class="search-highlight">$1</mark>');
+    }
+
+    // ── Check if a service matches the query ──
+    function matches(service, query) {
+      if (!query.trim()) return true;
+      const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const haystack = `${service.name} ${service.desc} ${service.price} ${service.badge}`.toLowerCase();
+      // Card is shown if ANY typed word appears somewhere in the service text
+      return words.some(w => haystack.includes(w));
+    }
+
+    // ── Render all cards (with optional highlight query) ──
+    function renderServices(query = '') {
+      const grid = document.getElementById('servicesGrid');
+      const noResults = document.getElementById('noResults');
+      const meta = document.getElementById('searchMeta');
+      allServices = {{ services|tojson|safe }};
+
+      // Remove old cards (keep the noResults div)
+      grid.querySelectorAll('.service-card').forEach(el => el.remove());
+
+      if (!allServices.length) {
+        grid.insertAdjacentHTML('afterbegin', `<div class="service-card empty">No services listed yet. Check back soon.</div>`);
+        meta.textContent = '';
+        noResults.style.display = 'none';
+        return;
+      }
+
+      const filtered = allServices.filter(s => matches(s, query));
+
+      // Insert matching cards before the noResults div
+      filtered.forEach(s => {
+        const name = highlight(s.name, query);
+        const desc = highlight(s.desc, query);
+        const price = highlight(s.price, query);
+        const card = document.createElement('div');
+        card.className = 'service-card';
+        card.innerHTML = `
+          ${s.badge ? `<div class="service-badge">${s.badge}</div>` : ''}
+          <div class="service-icon">${s.icon}</div>
+          <div class="service-name">${name}</div>
+          <p class="service-desc">${desc}</p>
+          <div class="service-price">${price}</div>
+        `;
+        grid.insertBefore(card, noResults);
+      });
+
+      // Show/hide no-results state
+      noResults.style.display = filtered.length === 0 ? 'block' : 'none';
+
+      // Update meta text
+      if (query.trim()) {
+        if (filtered.length === 0) {
+          meta.innerHTML = `No results for <strong>"${query}"</strong>`;
+        } else {
+          meta.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${allServices.length}</strong> service${allServices.length !== 1 ? 's' : ''} matching <strong>"${query}"</strong>`;
+        }
+      } else {
+        meta.innerHTML = allServices.length
+          ? `<strong>${allServices.length}</strong> service${allServices.length !== 1 ? 's' : ''} available`
+          : '';
+      }
+    }
+
+    // ── Live search handler ──
+    function handleSearch(value) {
+      const clearBtn = document.getElementById('searchClear');
+      clearBtn.classList.toggle('visible', value.length > 0);
+      renderServices(value);
+    }
+
+    // ── Clear button ──
+    function clearSearch() {
+      const input = document.getElementById('serviceSearch');
+      input.value = '';
+      document.getElementById('searchClear').classList.remove('visible');
+      renderServices('');
+      input.focus();
+    }
+
+    // ── Init ──
+    renderServices();
+    
+    // ── Load WhatsApp Number ──
+    const savedWa = {{ wa_number|tojson|safe }};
+    const waBtn = document.getElementById('waBtn');
+    const waBtnText = document.getElementById('waBtnText');
+    if(waBtn && waBtnText) {
+      waBtn.href = `https://wa.me/${savedWa.replace(/[^0-9]/g, '')}?text=Hello%20Boa%20Me!%20I%20want%20to%20place%20an%20order.%20Here%20are%20my%20assignment%20details%3A`;
+      
+      // format for display if it starts with a country code, roughly
+      let displayWa = savedWa;
+      if (savedWa.length > 10) {
+          // Just a simple split to make it look nicer if it's long
+          displayWa = savedWa.slice(0, 4) + ' ' + savedWa.slice(4, 7) + ' ' + savedWa.slice(7);
+      }
+      waBtnText.textContent = `Chat on WhatsApp — ${displayWa}`;
+    }
+  </script>
+</body>
+</html>

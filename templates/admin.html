@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Boa Me — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0d0d0d;
+      --cream: #f5f0e8;
+      --paper: #faf7f2;
+      --gold: #c8973a;
+      --gold-light: #e8b85a;
+      --rust: #b84c2c;
+      --sage: #4a6741;
+      --muted: #6b6357;
+      --border: #d8cfc0;
+      --danger: #c0392b;
+      --success: #27ae60;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f0ece3;
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── LOGIN SCREEN ── */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--ink);
+      position: relative; overflow: hidden;
+    }
+    #loginScreen::before {
+      content: 'ADMIN';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Playfair Display', serif;
+      font-size: 22vw; font-weight: 900;
+      color: transparent; -webkit-text-stroke: 1px rgba(200,151,58,0.08);
+      pointer-events: none; white-space: nowrap;
+    }
+    .login-card {
+      background: var(--cream); padding: 3rem;
+      width: 380px; max-width: 90vw;
+      position: relative; z-index: 2;
+    }
+    .login-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 900; margin-bottom: 0.3rem;
+    }
+    .login-logo span { color: var(--gold); }
+    .login-subtitle { font-size: 0.83rem; color: var(--muted); margin-bottom: 2.5rem; }
+    .form-group { margin-bottom: 1.4rem; }
+    label {
+      display: block; font-size: 0.78rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    input[type="text"], input[type="password"], input[type="number"],
+    textarea, select {
+      width: 100%; padding: 0.75rem 1rem;
+      border: 1.5px solid var(--border);
+      background: white; font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--gold);
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 0.8rem 1.6rem; font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; border: none; transition: all 0.22s;
+    }
+    .btn-dark { background: var(--ink); color: var(--cream); }
+    .btn-dark:hover { background: var(--gold); color: var(--ink); }
+    .btn-gold { background: var(--gold); color: var(--ink); }
+    .btn-gold:hover { background: #b07a28; color: white; }
+    .btn-ghost {
+      background: transparent; color: var(--muted);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #a93226; }
+    .btn-success { background: var(--success); color: white; }
+    .login-error {
+      font-size: 0.82rem; color: var(--danger);
+      margin-top: 0.8rem; display: none;
+    }
+
+    /* ── ADMIN LAYOUT ── */
+    #adminPanel { display: none; min-height: 100vh; }
+
+    /* Topbar */
+    .admin-topbar {
+      background: var(--ink); color: var(--cream);
+      padding: 0 2rem; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .admin-topbar-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; font-weight: 700;
+    }
+    .admin-topbar-logo span { color: var(--gold-light); }
+    .admin-badge {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--gold); color: var(--ink);
+      padding: 2px 8px; margin-left: 10px;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 1rem; }
+    .topbar-link {
+      font-size: 0.82rem; color: rgba(245,240,232,0.6);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .topbar-link:hover { color: var(--gold-light); }
+
+    /* Main layout */
+    .admin-body {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: calc(100vh - 60px);
+    }
+    .admin-sidebar {
+      background: white;
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 0;
+    }
+    .sidebar-section-label {
+      font-size: 0.68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.12em;
+      color: var(--muted); padding: 0 1.5rem;
+      margin: 1.5rem 0 0.5rem;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0.7rem 1.5rem; font-size: 0.88rem; font-weight: 500;
+      cursor: pointer; transition: all 0.18s;
+      color: var(--muted); user-select: none;
+      border-left: 3px solid transparent;
+    }
+    .sidebar-item:hover { background: var(--paper); color: var(--ink); }
+    .sidebar-item.active {
+      background: var(--paper); color: var(--ink);
+      border-left-color: var(--gold); font-weight: 700;
+    }
+    .sidebar-item .item-icon { font-size: 1rem; }
+
+    /* Content area */
+    .admin-content { padding: 2.5rem; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-header { margin-bottom: 2rem; }
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem; font-weight: 900; margin-bottom: 0.4rem;
+    }
+    .page-subtitle { font-size: 0.88rem; color: var(--muted); }
+
+    /* ── DASHBOARD STATS ── */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.5px; margin-bottom: 2.5rem;
+    }
+    .stat-card {
+      background: white; padding: 1.8rem 1.5rem;
+    }
+    .stat-card-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem; font-weight: 900; line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+    .stat-card-label { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+    .stat-card-sub { font-size: 0.75rem; color: var(--sage); margin-top: 4px; }
+
+    /* ── SERVICES TABLE ── */
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .table-wrap { background: white; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--cream); }
+    th {
+      text-align: left; padding: 0.9rem 1.2rem;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 0.85rem 1.2rem; font-size: 0.88rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--paper); }
+    .badge {
+      display: inline-block; font-size: 0.68rem;
+      font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 2px 7px;
+    }
+    .badge-red { background: #fee; color: var(--danger); }
+    .badge-green { background: #efe; color: var(--success); }
+    .badge-gold { background: #fef3e0; color: #8a6020; }
+    .action-btns { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 30px; height: 30px; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; transition: all 0.18s;
+      background: var(--paper);
+    }
+    .icon-btn:hover { background: var(--border); }
+    .icon-btn.delete:hover { background: #fee; }
+    .empty-table {
+      text-align: center; padding: 3rem; color: var(--muted);
+      font-style: italic; font-size: 0.88rem;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(13,13,13,0.65); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--cream); padding: 2.5rem;
+      width: 520px; max-width: 92vw;
+      max-height: 90vh; overflow-y: auto;
+      position: relative;
+    }
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; font-weight: 800; margin-bottom: 1.8rem;
+    }
+    .modal-close {
+      position: absolute; top: 1.2rem; right: 1.2rem;
+      background: none; border: none; font-size: 1.4rem;
+      cursor: pointer; color: var(--muted); line-height: 1;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.8rem; margin-top: 2rem; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--ink); color: var(--cream);
+      padding: 0.9rem 1.5rem; font-size: 0.88rem; font-weight: 500;
+      z-index: 500; transform: translateY(80px);
+      transition: transform 0.3s ease; pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    /* ── SETTINGS PAGE ── */
+    .settings-card {
+      background: white; padding: 2rem;
+      max-width: 560px; margin-bottom: 1.5rem;
+    }
+    .settings-card-title {
+      font-weight: 700; font-size: 0.95rem;
+      margin-bottom: 1.2rem; padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 700px) {
+      .admin-body { grid-template-columns: 1fr; }
+      .admin-sidebar { display: none; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">Boa <span>Me</span></div>
+    <p class="login-subtitle">Admin Panel — Restricted Access</p>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="admin" autocomplete="off"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="btn btn-dark" style="width:100%" onclick="doLogin()">Sign In →</button>
+    <p class="login-error" id="loginError">Invalid credentials. Please try again.</p>
+  </div>
+</div>
+
+<!-- ── ADMIN PANEL ── -->
+<div id="adminPanel">
+  <!-- Topbar -->
+  <div class="admin-topbar">
+    <div>
+      <span class="admin-topbar-logo">Boa <span>Me</span></span>
+      <span class="admin-badge">Admin</span>
+    </div>
+    <div class="topbar-actions">
+      <a href="/" target="_blank" class="topbar-link">↗ View Site</a>
+      <button class="btn btn-ghost" style="color:rgba(245,240,232,0.6);border-color:rgba(255,255,255,0.15);font-size:0.8rem;padding:0.4rem 1rem;" onclick="doLogout()">Log Out</button>
+    </div>
+  </div>
+
+  <div class="admin-body">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-section-label">Main</div>
+      <div class="sidebar-item active" onclick="navigate('dashboard', this)">
+        <span class="item-icon">📊</span> Dashboard
+      </div>
+      <div class="sidebar-item" onclick="navigate('services', this)">
+        <span class="item-icon">📚</span> Services
+      </div>
+      <div class="sidebar-section-label">Config</div>
+      <div class="sidebar-item" onclick="navigate('settings', this)">
+        <span class="item-icon">⚙️</span> Settings
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <main class="admin-content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Overview of your Boa Me operations.</p>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-card-number" id="totalServices">0</div>
+            <div class="stat-card-label">Active Services</div>
+            <div class="stat-card-sub">Shown on homepage</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-number">+233</div>
+            <div class="stat-card-label">WhatsApp Country</div>
+            <div class="stat-card-sub">Ghana (GH)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-number">GH₵</div>
+            <div class="stat-card-label">Currency</div>
+            <div class="stat-card-sub">Ghana Cedis</div>
+          </div>
+        </div>
+        <div style="background:white;padding:2rem;max-width:600px;">
+          <div style="font-weight:700;margin-bottom:0.8rem;font-size:0.95rem;">Quick Actions</div>
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+            <button class="btn btn-dark" onclick="navigate('services', document.querySelector('[onclick*=services]'))">Manage Services</button>
+            <a href="/" target="_blank" class="btn btn-ghost">Preview Website</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVICES -->
+      <div class="page" id="page-services">
+        <div class="page-header">
+          <h1 class="page-title">Services</h1>
+          <p class="page-subtitle">Add, edit, or remove the academic services shown on your website.</p>
+        </div>
+        <div class="toolbar">
+          <span id="serviceCount" style="font-size:0.85rem;color:var(--muted);"></span>
+          <button class="btn btn-gold" onclick="openModal()">+ Add New Service</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Icon</th>
+                <th>Service Name</th>
+                <th>Description</th>
+                <th>Price</th>
+                <th>Badge</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="servicesTableBody">
+              <tr><td colspan="6" class="empty-table">No services yet. Add one above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="page-header">
+          <h1 class="page-title">Settings</h1>
+          <p class="page-subtitle">Configure your admin credentials and site preferences.</p>
+        </div>
+        <div class="settings-card">
+          <div class="settings-card-title">🔐 Change Admin Password</div>
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="currPass"/>
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="newPass"/>
+          </div>
+          <div class="form-group">
+            <label>Confirm New Password</label>
+            <input type="password" id="confirmPass"/>
+          </div>
+          <button class="btn btn-dark" onclick="changePassword()">Update Password</button>
+        </div>
+        <div class="settings-card">
+          <div class="settings-card-title">📱 WhatsApp Number</div>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Currently linked: <strong id="currentWa">+233205039228</strong></p>
+          <div class="form-group">
+            <label>Update Number (with country code)</label>
+            <input type="text" id="waNumber" placeholder="+233205039228"/>
+          </div>
+          <button class="btn btn-dark" onclick="saveWA()">Save Number</button>
+        </div>
+        <div class="settings-card" style="border-top:3px solid var(--danger);">
+          <div class="settings-card-title" style="color:var(--danger);">⚠️ Danger Zone</div>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">This will delete all services and reset to defaults.</p>
+          <button class="btn btn-danger" onclick="resetAll()">Reset All Services</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ── ADD/EDIT MODAL ── -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 class="modal-title" id="modalTitle">Add New Service</h2>
+    <input type="hidden" id="editId"/>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Service Name</label>
+        <input type="text" id="svcName" placeholder="e.g. Essay Writing"/>
+      </div>
+      <div class="form-group">
+        <label>Emoji Icon</label>
+        <input type="text" id="svcIcon" placeholder="e.g. ✍️" maxlength="4"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="svcDesc" rows="3" placeholder="Short description shown on the service card..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Starting Price</label>
+        <input type="text" id="svcPrice" placeholder="e.g. From GH₵ 80"/>
+      </div>
+      <div class="form-group">
+        <label>Badge (optional)</label>
+        <select id="svcBadge">
+          <option value="">— None —</option>
+          <option value="Popular">Popular</option>
+          <option value="Hot">Hot</option>
+          <option value="Premium">Premium</option>
+          <option value="New">New</option>
+          <option value="Limited">Limited</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveService()">Save Service</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ── API HELPERS ── */
+  async function apiCall(url, method = 'GET', data = null) {
+    const options = { method, headers: {} };
+    if (data) {
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(data);
+    }
+    const res = await fetch(url, options);
+    if (res.status === 401) { doLogout(); throw new Error('Unauthorized'); }
+    return res.json();
+  }
+
+  /* ── AUTH ── */
+  async function doLogin() {
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    try {
+      const res = await apiCall('/api/login', 'POST', { user: u, pass: p });
+      if (res.success) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        await refreshDashboard();
+        await renderServicesTable();
+      } else {
+        document.getElementById('loginError').style.display = 'block';
+      }
+    } catch(e) {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }
+
+  async function doLogout() {
+    await fetch('/api/logout', { method: 'POST' });
+    document.getElementById('adminPanel').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+  }
+
+  async function changePassword() {
+    const curr = document.getElementById('currPass').value;
+    const n = document.getElementById('newPass').value;
+    const c = document.getElementById('confirmPass').value;
+    if (!n) return showToast('New password cannot be empty.', 'error');
+    if (n !== c) return showToast('Passwords do not match.', 'error');
+    
+    try {
+      const res = await apiCall('/api/password', 'POST', { currPass: curr, newPass: n });
+      if (res.success) {
+        document.getElementById('currPass').value = '';
+        document.getElementById('newPass').value = '';
+        document.getElementById('confirmPass').value = '';
+        showToast('Password updated!', 'success');
+      } else {
+        showToast(res.error || 'Failed to update.', 'error');
+      }
+    } catch(e) {}
+  }
+
+  async function saveWA() {
+    const num = document.getElementById('waNumber').value.trim();
+    if (!num) return showToast('Enter a number.', 'error');
+    try {
+      await apiCall('/api/settings', 'POST', { wa_number: num });
+      document.getElementById('currentWa').textContent = num;
+      showToast('WhatsApp number saved!', 'success');
+    } catch(e) {}
+  }
+
+  /* ── SERVICES DATA ── */
+  let currentServices = [];
+
+  async function fetchServices() {
+    try {
+      currentServices = await apiCall('/api/services');
+    } catch(e) {
+      currentServices = [];
+    }
+  }
+
+  /* ── RENDER TABLE ── */
+  async function renderServicesTable() {
+    await fetchServices();
+    const tbody = document.getElementById('servicesTableBody');
+    document.getElementById('serviceCount').textContent = `${currentServices.length} service${currentServices.length !== 1 ? 's' : ''} listed`;
+
+    if (!currentServices.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-table">No services yet. Add one above.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = currentServices.map(s => `
+      <tr>
+        <td style="font-size:1.4rem">${s.icon}</td>
+        <td style="font-weight:700">${s.name}</td>
+        <td style="max-width:240px;color:var(--muted)">${s.desc}</td>
+        <td style="color:var(--gold);font-weight:700;white-space:nowrap">${s.price}</td>
+        <td>${s.badge ? `<span class="badge badge-gold">${s.badge}</span>` : '<span style="color:var(--border)">—</span>'}</td>
+        <td>
+          <div class="action-btns">
+            <button class="icon-btn" title="Edit" onclick="openModal(${s.id})">✏️</button>
+            <button class="icon-btn delete" title="Delete" onclick="deleteService(${s.id})">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  /* ── MODAL ── */
+  function openModal(id) {
+    document.getElementById('modalOverlay').classList.add('open');
+    if (id) {
+      const s = currentServices.find(x => x.id === id);
+      document.getElementById('modalTitle').textContent = 'Edit Service';
+      document.getElementById('editId').value = id;
+      document.getElementById('svcName').value = s.name;
+      document.getElementById('svcIcon').value = s.icon;
+      document.getElementById('svcDesc').value = s.desc;
+      document.getElementById('svcPrice').value = s.price;
+      document.getElementById('svcBadge').value = s.badge || '';
+    } else {
+      document.getElementById('modalTitle').textContent = 'Add New Service';
+      document.getElementById('editId').value = '';
+      ['svcName','svcIcon','svcDesc','svcPrice'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('svcBadge').value = '';
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  });
+
+  async function saveService() {
+    const name = document.getElementById('svcName').value.trim();
+    const icon = document.getElementById('svcIcon').value.trim();
+    const desc = document.getElementById('svcDesc').value.trim();
+    const price = document.getElementById('svcPrice').value.trim();
+    const badge = document.getElementById('svcBadge').value;
+    if (!name || !desc || !price) return showToast('Please fill in all required fields.', 'error');
+
+    const editId = document.getElementById('editId').value;
+    const data = { name, icon: icon || '📄', desc, price, badge };
+
+    try {
+      if (editId) {
+        await apiCall(`/api/services/${editId}`, 'PUT', data);
+        showToast('Service updated!', 'success');
+      } else {
+        await apiCall('/api/services', 'POST', data);
+        showToast('Service added!', 'success');
+      }
+      await renderServicesTable();
+      await refreshDashboard();
+      closeModal();
+    } catch(e) {}
+  }
+
+  async function deleteService(id) {
+    if (!confirm('Delete this service? It will be removed from the website.')) return;
+    try {
+      await apiCall(`/api/services/${id}`, 'DELETE');
+      await renderServicesTable();
+      await refreshDashboard();
+      showToast('Service deleted.', '');
+    } catch(e) {}
+  }
+
+  async function resetAll() {
+    if (!confirm('This will delete ALL your custom services and restore the defaults. Continue?')) return;
+    try {
+      await apiCall('/api/reset', 'POST');
+      await renderServicesTable();
+      await refreshDashboard();
+      showToast('Services reset to defaults.', 'success');
+    } catch(e) {}
+  }
+
+  /* ── NAVIGATION ── */
+  function navigate(page, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    if (el) el.classList.add('active');
+    if (page === 'services') renderServicesTable();
+    if (page === 'dashboard') refreshDashboard();
+  }
+
+  async function refreshDashboard() {
+    try {
+      await fetchServices();
+      document.getElementById('totalServices').textContent = currentServices.length;
+      
+      const res = await apiCall('/api/settings');
+      const savedWa = res.wa_number;
+      if(document.getElementById('currentWa')) {
+        document.getElementById('currentWa').textContent = savedWa;
+        document.getElementById('waNumber').value = savedWa;
+      }
+    } catch(e) {}
+  }
+
+  /* ── TOAST ── */
+  let toastTimer;
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+  
+  // Initialize if logged in
+  const isLoggedIn = {{ 'true' if logged_in else 'false' }};
+  if (isLoggedIn) {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminPanel').style.display = 'block';
+      refreshDashboard();
+      renderServicesTable();
+  }
+</script>
+</body>
+</html>
